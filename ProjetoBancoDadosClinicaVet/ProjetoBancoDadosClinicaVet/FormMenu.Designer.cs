@@ -37,9 +37,10 @@
             // 
             // btnTutores
             // 
-            this.btnTutores.Location = new System.Drawing.Point(62, 56);
+            this.btnTutores.Location = new System.Drawing.Point(46, 46);
+            this.btnTutores.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.btnTutores.Name = "btnTutores";
-            this.btnTutores.Size = new System.Drawing.Size(121, 55);
+            this.btnTutores.Size = new System.Drawing.Size(91, 45);
             this.btnTutores.TabIndex = 0;
             this.btnTutores.Text = "Tutores";
             this.btnTutores.UseVisualStyleBackColor = true;
@@ -47,50 +48,55 @@
             // 
             // btnAnimais
             // 
-            this.btnAnimais.Location = new System.Drawing.Point(62, 178);
+            this.btnAnimais.Location = new System.Drawing.Point(46, 145);
+            this.btnAnimais.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.btnAnimais.Name = "btnAnimais";
-            this.btnAnimais.Size = new System.Drawing.Size(121, 55);
+            this.btnAnimais.Size = new System.Drawing.Size(91, 45);
             this.btnAnimais.TabIndex = 1;
             this.btnAnimais.Text = "Animais";
             this.btnAnimais.UseVisualStyleBackColor = true;
             // 
             // btnFuncionarios
             // 
-            this.btnFuncionarios.Location = new System.Drawing.Point(62, 117);
+            this.btnFuncionarios.Location = new System.Drawing.Point(46, 95);
+            this.btnFuncionarios.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.btnFuncionarios.Name = "btnFuncionarios";
-            this.btnFuncionarios.Size = new System.Drawing.Size(121, 55);
+            this.btnFuncionarios.Size = new System.Drawing.Size(91, 45);
             this.btnFuncionarios.TabIndex = 2;
             this.btnFuncionarios.Text = "Funcionários";
             this.btnFuncionarios.UseVisualStyleBackColor = true;
             // 
             // btnAgendamentos
             // 
-            this.btnAgendamentos.Location = new System.Drawing.Point(62, 239);
+            this.btnAgendamentos.Location = new System.Drawing.Point(46, 194);
+            this.btnAgendamentos.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.btnAgendamentos.Name = "btnAgendamentos";
-            this.btnAgendamentos.Size = new System.Drawing.Size(121, 55);
+            this.btnAgendamentos.Size = new System.Drawing.Size(91, 45);
             this.btnAgendamentos.TabIndex = 3;
             this.btnAgendamentos.Text = "Agendamentos";
             this.btnAgendamentos.UseVisualStyleBackColor = true;
             // 
             // btnConsultas
             // 
-            this.btnConsultas.Location = new System.Drawing.Point(62, 300);
+            this.btnConsultas.Location = new System.Drawing.Point(46, 244);
+            this.btnConsultas.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.btnConsultas.Name = "btnConsultas";
-            this.btnConsultas.Size = new System.Drawing.Size(121, 55);
+            this.btnConsultas.Size = new System.Drawing.Size(91, 45);
             this.btnConsultas.TabIndex = 4;
             this.btnConsultas.Text = "Consultas";
             this.btnConsultas.UseVisualStyleBackColor = true;
             // 
             // FormMenu
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
+            this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(800, 450);
+            this.ClientSize = new System.Drawing.Size(600, 366);
             this.Controls.Add(this.btnConsultas);
             this.Controls.Add(this.btnAgendamentos);
             this.Controls.Add(this.btnFuncionarios);
             this.Controls.Add(this.btnAnimais);
             this.Controls.Add(this.btnTutores);
+            this.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.Name = "FormMenu";
             this.Text = "FormMenu";
             this.ResumeLayout(false);
