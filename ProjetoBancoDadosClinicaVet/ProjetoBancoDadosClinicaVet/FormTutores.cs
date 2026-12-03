@@ -37,10 +37,9 @@ namespace ProjetoBancoDadosClinicaVet
         {
             try
             {
-                // Ajuste os nomes das colunas conforme o SQL do seu colega quando o banco rodar
-                string sql = @"SELECT id_tutor, nome, cpf, email, cep, logradouro, numero, tel_fixo, tel_celular
-                             FROM tutor
-                             ORDER BY id_tutor DESC;";
+                string sql = @"SELECT idtutor, nome, cpf, email, end_logradouro, end_numero, end_cep, telefone
+                             FROM Tutor
+                             ORDER BY idtutor DESC;";
 
                 dgvTutores.DataSource = Banco.Consultar(sql);
             }
@@ -51,8 +50,10 @@ namespace ProjetoBancoDadosClinicaVet
             }
         }
 
-        private bool ValidarCampos()
+        private bool ValidarCampos(out int? numeroEnd)
         {
+            numeroEnd = null;
+
             if (string.IsNullOrWhiteSpace(txtNome.Text))
             {
                 MessageBox.Show("Informe o nome do tutor.", "Validação",
@@ -69,26 +70,53 @@ namespace ProjetoBancoDadosClinicaVet
                 return false;
             }
 
+            string tel = ObterTelefoneTexto();
+            if (string.IsNullOrWhiteSpace(tel))
+            {
+                MessageBox.Show("Informe o telefone do tutor.", "Validação",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return false;
+            }
+
+            if (!string.IsNullOrWhiteSpace(txtNumero.Text))
+            {
+                if (!int.TryParse(txtNumero.Text.Trim(), out int num))
+                {
+                    MessageBox.Show("O número do endereço deve ser um número inteiro.", "Validação",
+                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    txtNumero.Focus();
+                    return false;
+                }
+                numeroEnd = num;
+            }
+
             return true;
         }
 
-        private Dictionary<string, object> ObterParametros(bool incluirId = false)
+        private string ObterTelefoneTexto()
+        {
+            if (!string.IsNullOrWhiteSpace(txtTelCelular.Text))
+                return txtTelCelular.Text.Trim();
+
+            return txtTelFixo.Text.Trim();
+        }
+
+        private Dictionary<string, object> ObterParametros(int? numeroEnd, bool incluirId = false)
         {
             var p = new Dictionary<string, object>
             {
                 { "@nome", txtNome.Text.Trim() },
                 { "@cpf", txtCpf.Text.Trim() },
                 { "@email", string.IsNullOrWhiteSpace(txtEmail.Text) ? (object)DBNull.Value : txtEmail.Text.Trim() },
-                { "@cep", string.IsNullOrWhiteSpace(txtCep.Text) ? (object)DBNull.Value : txtCep.Text.Trim() },
-                { "@logradouro", string.IsNullOrWhiteSpace(txtLogradouro.Text) ? (object)DBNull.Value : txtLogradouro.Text.Trim() },
-                { "@numero", string.IsNullOrWhiteSpace(txtNumero.Text) ? (object)DBNull.Value : txtNumero.Text.Trim() },
-                { "@tel_fixo", string.IsNullOrWhiteSpace(txtTelFixo.Text) ? (object)DBNull.Value : txtTelFixo.Text.Trim() },
-                { "@tel_celular", string.IsNullOrWhiteSpace(txtTelCelular.Text) ? (object)DBNull.Value : txtTelCelular.Text.Trim() }
+                { "@end_logradouro", string.IsNullOrWhiteSpace(txtLogradouro.Text) ? (object)DBNull.Value : txtLogradouro.Text.Trim() },
+                { "@end_numero", numeroEnd.HasValue ? (object)numeroEnd.Value : DBNull.Value },
+                { "@end_cep", string.IsNullOrWhiteSpace(txtCep.Text) ? (object)DBNull.Value : txtCep.Text.Trim() },
+                { "@telefone", ObterTelefoneTexto() }
             };
 
             if (incluirId && int.TryParse(txtId.Text, out int id))
             {
-                p.Add("@id_tutor", id);
+                p.Add("@idtutor", id);
             }
 
             return p;
@@ -102,16 +130,16 @@ namespace ProjetoBancoDadosClinicaVet
 
         private void btnSalvar_Click(object sender, EventArgs e)
         {
-            if (!ValidarCampos()) return;
+            if (!ValidarCampos(out int? numeroEnd)) return;
 
             try
             {
-                string sql = @"INSERT INTO tutor
-                             (nome, cpf, email, cep, logradouro, numero, tel_fixo, tel_celular)
+                string sql = @"INSERT INTO Tutor
+                             (nome, cpf, email, end_logradouro, end_numero, end_cep, telefone)
                              VALUES
-                             (@nome, @cpf, @email, @cep, @logradouro, @numero, @tel_fixo, @tel_celular);";
+                             (@nome, @cpf, @email, @end_logradouro, @end_numero, @end_cep, @telefone);";
 
-                int novoId = Banco.ExecutarEObterId(sql, ObterParametros());
+                int novoId = Banco.ExecutarEObterId(sql, ObterParametros(numeroEnd));
                 txtId.Text = novoId.ToString();
 
                 MessageBox.Show("Tutor cadastrado com sucesso!", "Sucesso",
@@ -135,22 +163,21 @@ namespace ProjetoBancoDadosClinicaVet
                 return;
             }
 
-            if (!ValidarCampos()) return;
+            if (!ValidarCampos(out int? numeroEnd)) return;
 
             try
             {
-                string sql = @"UPDATE tutor SET
+                string sql = @"UPDATE Tutor SET
                                 nome = @nome,
                                 cpf = @cpf,
                                 email = @email,
-                                cep = @cep,
-                                logradouro = @logradouro,
-                                numero = @numero,
-                                tel_fixo = @tel_fixo,
-                                tel_celular = @tel_celular
-                             WHERE id_tutor = @id_tutor;";
+                                end_logradouro = @end_logradouro,
+                                end_numero = @end_numero,
+                                end_cep = @end_cep,
+                                telefone = @telefone
+                             WHERE idtutor = @idtutor;";
 
-                Banco.ExecutarComando(sql, ObterParametros(incluirId: true));
+                Banco.ExecutarComando(sql, ObterParametros(numeroEnd, incluirId: true));
 
                 MessageBox.Show("Tutor atualizado com sucesso!", "Sucesso",
                     MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -180,8 +207,8 @@ namespace ProjetoBancoDadosClinicaVet
 
             try
             {
-                string sql = "DELETE FROM tutor WHERE id_tutor = @id_tutor;";
-                Banco.ExecutarComando(sql, new Dictionary<string, object> { { "@id_tutor", id } });
+                string sql = "DELETE FROM Tutor WHERE idtutor = @idtutor;";
+                Banco.ExecutarComando(sql, new Dictionary<string, object> { { "@idtutor", id } });
 
                 MessageBox.Show("Tutor excluído com sucesso!", "Sucesso",
                     MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -201,15 +228,17 @@ namespace ProjetoBancoDadosClinicaVet
             if (e.RowIndex < 0) return;
 
             DataGridViewRow linha = dgvTutores.Rows[e.RowIndex];
-            txtId.Text = linha.Cells["id_tutor"]?.Value?.ToString() ?? "";
+            txtId.Text = linha.Cells["idtutor"]?.Value?.ToString() ?? "";
             txtNome.Text = linha.Cells["nome"]?.Value?.ToString() ?? "";
             txtCpf.Text = linha.Cells["cpf"]?.Value?.ToString() ?? "";
             txtEmail.Text = linha.Cells["email"]?.Value?.ToString() ?? "";
-            txtCep.Text = linha.Cells["cep"]?.Value?.ToString() ?? "";
-            txtLogradouro.Text = linha.Cells["logradouro"]?.Value?.ToString() ?? "";
-            txtNumero.Text = linha.Cells["numero"]?.Value?.ToString() ?? "";
-            txtTelFixo.Text = linha.Cells["tel_fixo"]?.Value?.ToString() ?? "";
-            txtTelCelular.Text = linha.Cells["tel_celular"]?.Value?.ToString() ?? "";
+            txtCep.Text = linha.Cells["end_cep"]?.Value?.ToString() ?? "";
+            txtLogradouro.Text = linha.Cells["end_logradouro"]?.Value?.ToString() ?? "";
+            txtNumero.Text = linha.Cells["end_numero"]?.Value?.ToString() ?? "";
+
+            string tel = linha.Cells["telefone"]?.Value?.ToString() ?? "";
+            txtTelCelular.Text = tel;
+            txtTelFixo.Text = "";
         }
 
         private void LimparCampos()

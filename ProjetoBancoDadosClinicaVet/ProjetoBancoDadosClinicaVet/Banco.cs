@@ -12,7 +12,7 @@ namespace ProjetoBancoDadosClinicaVet
     public class Banco
     {
         private static readonly string connectionString =
-            "Server=localhost;Port=3306;Database=clinica_vet;Uid=root;Pwd=;";
+            "Server=localhost;Port=3306;Database=Clinica_veteninaria;Uid=root;Pwd=;";
 
         public static void ExecutarComando(string sql, Dictionary<string, object> parametros = null)
         {

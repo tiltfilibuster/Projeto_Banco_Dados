@@ -41,9 +41,15 @@ namespace ProjetoBancoDadosClinicaVet
         {
             try
             {
-                DataTable dt = Banco.Consultar("SELECT id_tutor, nome FROM tutor ORDER BY nome;");
+                DataTable dt = Banco.Consultar("SELECT idtutor, nome FROM Tutor ORDER BY nome;");
+
+                DataRow linhaVazia = dt.NewRow();
+                linhaVazia["idtutor"] = DBNull.Value;
+                linhaVazia["nome"] = "(Sem tutor)";
+                dt.Rows.InsertAt(linhaVazia, 0);
+
                 cmbTutor.DisplayMember = "nome";
-                cmbTutor.ValueMember = "id_tutor";
+                cmbTutor.ValueMember = "idtutor";
                 cmbTutor.DataSource = dt;
             }
             catch (Exception ex)
@@ -57,9 +63,9 @@ namespace ProjetoBancoDadosClinicaVet
         {
             try
             {
-                DataTable dt = Banco.Consultar("SELECT id_especie, nome_especie FROM especie ORDER BY nome_especie;");
+                DataTable dt = Banco.Consultar("SELECT idEspecie, nome_especie FROM Especie ORDER BY nome_especie;");
                 cmbEspecie.DisplayMember = "nome_especie";
-                cmbEspecie.ValueMember = "id_especie";
+                cmbEspecie.ValueMember = "idEspecie";
                 cmbEspecie.DataSource = dt;
 
                 if (cmbEspecie.SelectedValue != null && int.TryParse(cmbEspecie.SelectedValue.ToString(), out int idEsp))
@@ -76,12 +82,12 @@ namespace ProjetoBancoDadosClinicaVet
         {
             try
             {
-                var p = new Dictionary<string, object> { { "@id_especie", idEspecie } };
+                var p = new Dictionary<string, object> { { "@idEspecie", idEspecie } };
                 DataTable dt = Banco.Consultar(
-                    "SELECT id_raca, nome_raca FROM raca WHERE id_especie = @id_especie ORDER BY nome_raca;", p);
+                    "SELECT idRaca, nome_raca FROM Raca WHERE Especie_idEspecie = @idEspecie ORDER BY nome_raca;", p);
 
                 cmbRaca.DisplayMember = "nome_raca";
-                cmbRaca.ValueMember = "id_raca";
+                cmbRaca.ValueMember = "idRaca";
                 cmbRaca.DataSource = dt;
             }
             catch (Exception ex)
@@ -95,9 +101,9 @@ namespace ProjetoBancoDadosClinicaVet
         {
             try
             {
-                string sql = @"SELECT id_animal, nome, sexo, peso, data_nascimento, id_tutor, id_raca
-                             FROM animal
-                             ORDER BY id_animal DESC;";
+                string sql = @"SELECT idAnimal, nome, sexo, peso, data_nascimento, Raca_idRaca, Tutor_idtutor
+                             FROM Animal
+                             ORDER BY idAnimal DESC;";
                 dgvAnimais.DataSource = Banco.Consultar(sql);
             }
             catch (Exception ex)
@@ -107,20 +113,20 @@ namespace ProjetoBancoDadosClinicaVet
             }
         }
 
-        private bool ValidarCampos(out decimal peso, out DateTime dataNasc)
+        private bool ValidarCampos(out double peso, out DateTime? dataNasc)
         {
             peso = 0;
-            dataNasc = DateTime.Today;
+            dataNasc = null;
 
-            if (string.IsNullOrWhiteSpace(txtNome.Text))
+            if (string.IsNullOrWhiteSpace(txtSexo.Text))
             {
-                MessageBox.Show("Informe o nome do animal.", "Validação",
+                MessageBox.Show("Informe o sexo do animal (ex: M ou F).", "Validação",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                txtNome.Focus();
+                txtSexo.Focus();
                 return false;
             }
 
-            if (!decimal.TryParse(txtPeso.Text.Replace(',', '.'), NumberStyles.Any, CultureInfo.InvariantCulture, out peso) || peso <= 0)
+            if (!double.TryParse(txtPeso.Text.Replace(',', '.'), NumberStyles.Any, CultureInfo.InvariantCulture, out peso) || peso <= 0)
             {
                 MessageBox.Show("Informe um peso válido maior que zero.", "Validação",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -128,17 +134,21 @@ namespace ProjetoBancoDadosClinicaVet
                 return false;
             }
 
-            if (!DateTime.TryParse(txtDataNascimento.Text, _cultura, DateTimeStyles.None, out dataNasc))
+            if (!string.IsNullOrWhiteSpace(txtDataNascimento.Text))
             {
-                MessageBox.Show("Informe uma data de nascimento válida (ex: 10/05/2022).", "Validação",
-                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                txtDataNascimento.Focus();
-                return false;
+                if (!DateTime.TryParse(txtDataNascimento.Text, _cultura, DateTimeStyles.None, out DateTime dtParsed))
+                {
+                    MessageBox.Show("Informe uma data de nascimento válida (ex: 10/05/2022).", "Validação",
+                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    txtDataNascimento.Focus();
+                    return false;
+                }
+                dataNasc = dtParsed.Date;
             }
 
-            if (cmbTutor.SelectedValue == null || cmbRaca.SelectedValue == null)
+            if (cmbRaca.SelectedValue == null)
             {
-                MessageBox.Show("Selecione o tutor e a raça.", "Validação",
+                MessageBox.Show("Selecione a raça do animal.", "Validação",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return false;
             }
@@ -146,32 +156,39 @@ namespace ProjetoBancoDadosClinicaVet
             return true;
         }
 
-        private Dictionary<string, object> ObterParametros(decimal peso, DateTime dataNasc, bool incluirId = false)
+        private Dictionary<string, object> ObterParametros(double peso, DateTime? dataNasc, bool incluirId = false)
         {
+            object idTutorParam = DBNull.Value;
+            if (cmbTutor.SelectedValue != null && cmbTutor.SelectedValue != DBNull.Value &&
+                int.TryParse(cmbTutor.SelectedValue.ToString(), out int idTutor))
+            {
+                idTutorParam = idTutor;
+            }
+
             var p = new Dictionary<string, object>
             {
-                { "@nome", txtNome.Text.Trim() },
+                { "@nome", string.IsNullOrWhiteSpace(txtNome.Text) ? (object)DBNull.Value : txtNome.Text.Trim() },
                 { "@sexo", txtSexo.Text.Trim() },
                 { "@peso", peso },
-                { "@data_nascimento", dataNasc.Date },
-                { "@id_tutor", Convert.ToInt32(cmbTutor.SelectedValue) },
-                { "@id_raca", Convert.ToInt32(cmbRaca.SelectedValue) }
+                { "@data_nascimento", dataNasc.HasValue ? (object)dataNasc.Value : DBNull.Value },
+                { "@Raca_idRaca", Convert.ToInt32(cmbRaca.SelectedValue) },
+                { "@Tutor_idtutor", idTutorParam }
             };
 
             if (incluirId && int.TryParse(txtId.Text, out int id))
-                p.Add("@id_animal", id);
+                p.Add("@idAnimal", id);
 
             return p;
         }
 
         private void btnSalvar_Click(object sender, EventArgs e)
         {
-            if (!ValidarCampos(out decimal peso, out DateTime dataNasc)) return;
+            if (!ValidarCampos(out double peso, out DateTime? dataNasc)) return;
 
             try
             {
-                string sql = @"INSERT INTO animal (nome, sexo, peso, data_nascimento, id_tutor, id_raca)
-                             VALUES (@nome, @sexo, @peso, @data_nascimento, @id_tutor, @id_raca);";
+                string sql = @"INSERT INTO Animal (nome, sexo, peso, data_nascimento, Raca_idRaca, Tutor_idtutor)
+                             VALUES (@nome, @sexo, @peso, @data_nascimento, @Raca_idRaca, @Tutor_idtutor);";
 
                 int novoId = Banco.ExecutarEObterId(sql, ObterParametros(peso, dataNasc));
                 txtId.Text = novoId.ToString();
@@ -204,18 +221,18 @@ namespace ProjetoBancoDadosClinicaVet
                 return;
             }
 
-            if (!ValidarCampos(out decimal peso, out DateTime dataNasc)) return;
+            if (!ValidarCampos(out double peso, out DateTime? dataNasc)) return;
 
             try
             {
-                string sql = @"UPDATE animal SET
+                string sql = @"UPDATE Animal SET
                                 nome = @nome,
                                 sexo = @sexo,
                                 peso = @peso,
                                 data_nascimento = @data_nascimento,
-                                id_tutor = @id_tutor,
-                                id_raca = @id_raca
-                             WHERE id_animal = @id_animal;";
+                                Raca_idRaca = @Raca_idRaca,
+                                Tutor_idtutor = @Tutor_idtutor
+                             WHERE idAnimal = @idAnimal;";
 
                 Banco.ExecutarComando(sql, ObterParametros(peso, dataNasc, incluirId: true));
 
@@ -245,8 +262,8 @@ namespace ProjetoBancoDadosClinicaVet
 
             try
             {
-                Banco.ExecutarComando("DELETE FROM animal WHERE id_animal = @id_animal;",
-                    new Dictionary<string, object> { { "@id_animal", id } });
+                Banco.ExecutarComando("DELETE FROM Animal WHERE idAnimal = @idAnimal;",
+                    new Dictionary<string, object> { { "@idAnimal", id } });
 
                 MessageBox.Show("Animal excluído com sucesso!", "Sucesso",
                     MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -265,7 +282,7 @@ namespace ProjetoBancoDadosClinicaVet
             if (e.RowIndex < 0) return;
 
             var row = dgvAnimais.Rows[e.RowIndex];
-            txtId.Text = row.Cells["id_animal"]?.Value?.ToString() ?? "";
+            txtId.Text = row.Cells["idAnimal"]?.Value?.ToString() ?? "";
             txtNome.Text = row.Cells["nome"]?.Value?.ToString() ?? "";
             txtSexo.Text = row.Cells["sexo"]?.Value?.ToString() ?? "";
             txtPeso.Text = row.Cells["peso"]?.Value?.ToString() ?? "";
@@ -275,11 +292,22 @@ namespace ProjetoBancoDadosClinicaVet
             else
                 txtDataNascimento.Text = "";
 
-            if (row.Cells["id_tutor"]?.Value != null && int.TryParse(row.Cells["id_tutor"].Value.ToString(), out int idTutor))
+            if (row.Cells["Tutor_idtutor"]?.Value != null &&
+                row.Cells["Tutor_idtutor"].Value != DBNull.Value &&
+                int.TryParse(row.Cells["Tutor_idtutor"].Value.ToString(), out int idTutor))
+            {
                 cmbTutor.SelectedValue = idTutor;
+            }
+            else if (cmbTutor.Items.Count > 0)
+            {
+                cmbTutor.SelectedIndex = 0;
+            }
 
-            if (row.Cells["id_raca"]?.Value != null && int.TryParse(row.Cells["id_raca"].Value.ToString(), out int idRaca))
+            if (row.Cells["Raca_idRaca"]?.Value != null &&
+                int.TryParse(row.Cells["Raca_idRaca"].Value.ToString(), out int idRaca))
+            {
                 cmbRaca.SelectedValue = idRaca;
+            }
         }
 
         private void LimparCampos()

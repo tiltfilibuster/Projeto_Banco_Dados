@@ -40,17 +40,38 @@ namespace ProjetoBancoDadosClinicaVet
         {
             try
             {
-                PreencherCombo(cmbRacaEspecie, "SELECT id_especie, nome_especie FROM especie ORDER BY nome_especie;", "nome_especie", "id_especie");
-                PreencherCombo(cmbAplAnimal, "SELECT id_animal, nome FROM animal ORDER BY nome;", "nome", "id_animal");
-                PreencherCombo(cmbAplVacina, "SELECT id_vacina, nome_vacina FROM vacina ORDER BY nome_vacina;", "nome_vacina", "id_vacina");
-                PreencherCombo(cmbAgAnimal, "SELECT id_animal, nome FROM animal ORDER BY nome;", "nome", "id_animal");
-                PreencherCombo(cmbConsAgendamento, "SELECT id_agendamento, CONCAT('#', id_agendamento, ' - ', status) AS desc_ag FROM agendamento ORDER BY id_agendamento DESC;", "desc_ag", "id_agendamento");
-                PreencherCombo(cmbConsVeterinario, "SELECT id_funcionario, nome FROM funcionario WHERE cargo = 'Veterinário' ORDER BY nome;", "nome", "id_funcionario");
-                PreencherCombo(cmbServAgendamento, "SELECT id_agendamento, CONCAT('#', id_agendamento, ' - ', status) AS desc_ag FROM agendamento ORDER BY id_agendamento DESC;", "desc_ag", "id_agendamento");
-                PreencherCombo(cmbServTosador, "SELECT id_funcionario, nome FROM funcionario WHERE cargo = 'Tosador' ORDER BY nome;", "nome", "id_funcionario");
-                PreencherCombo(cmbPrescConsulta, "SELECT id_consulta, CONCAT('Consulta #', id_consulta) AS desc_c FROM consulta ORDER BY id_consulta DESC;", "desc_c", "id_consulta");
-                PreencherCombo(cmbProntAnimal, "SELECT id_animal, nome FROM animal ORDER BY nome;", "nome", "id_animal");
-                PreencherCombo(cmbProntAgendamento, "SELECT id_agendamento, CONCAT('#', id_agendamento) AS desc_ag FROM agendamento ORDER BY id_agendamento DESC;", "desc_ag", "id_agendamento");
+                PreencherCombo(cmbRacaEspecie, "SELECT idEspecie, nome_especie FROM Especie ORDER BY nome_especie;", "nome_especie", "idEspecie");
+                PreencherCombo(cmbAplAnimal, "SELECT idAnimal, nome FROM Animal ORDER BY nome;", "nome", "idAnimal");
+                PreencherCombo(cmbAplVacina, "SELECT idvacina, nome_vacina FROM Vacina ORDER BY nome_vacina;", "nome_vacina", "idvacina");
+                PreencherCombo(cmbAgAnimal, "SELECT idAnimal, nome FROM Animal ORDER BY nome;", "nome", "idAnimal");
+
+                PreencherCombo(cmbConsAgendamento,
+                    "SELECT idAgendamento, CONCAT('#', idAgendamento, ' - ', status) AS desc_ag FROM Agendamento ORDER BY idAgendamento DESC;",
+                    "desc_ag", "idAgendamento");
+
+                PreencherCombo(cmbConsVeterinario,
+                    @"SELECT f.idFuncionario, f.nome
+                      FROM Funcionario f
+                      INNER JOIN Veterinario v ON v.Funcionario_idFuncionario = f.idFuncionario
+                      ORDER BY f.nome;",
+                    "nome", "idFuncionario");
+
+                PreencherCombo(cmbServAgendamento,
+                    "SELECT idAgendamento, CONCAT('#', idAgendamento, ' - ', status) AS desc_ag FROM Agendamento ORDER BY idAgendamento DESC;",
+                    "desc_ag", "idAgendamento");
+
+                PreencherCombo(cmbServTosador,
+                    @"SELECT f.idFuncionario, f.nome
+                      FROM Funcionario f
+                      INNER JOIN Tosador t ON t.Funcionario_idFuncionario = f.idFuncionario
+                      ORDER BY f.nome;",
+                    "nome", "idFuncionario");
+
+                PreencherCombo(cmbPrescConsulta,
+                    "SELECT Agendamento_idAgendamento, CONCAT('Consulta (Agend. #', Agendamento_idAgendamento, ')') AS desc_c FROM Consulta ORDER BY Agendamento_idAgendamento DESC;",
+                    "desc_c", "Agendamento_idAgendamento");
+
+                PreencherCombo(cmbProntAnimal, "SELECT idAnimal, nome FROM Animal ORDER BY nome;", "nome", "idAnimal");
             }
             catch (Exception ex)
             {
@@ -71,15 +92,15 @@ namespace ProjetoBancoDadosClinicaVet
         {
             try
             {
-                dgvEspecies.DataSource = Banco.Consultar("SELECT id_especie, nome_especie FROM especie ORDER BY id_especie DESC;");
-                dgvRacas.DataSource = Banco.Consultar("SELECT id_raca, nome_raca, id_especie FROM raca ORDER BY id_raca DESC;");
-                dgvVacinas.DataSource = Banco.Consultar("SELECT id_vacina, nome_vacina, fabricante FROM vacina ORDER BY id_vacina DESC;");
-                dgvAplicacoes.DataSource = Banco.Consultar("SELECT id_animal, id_vacina, data_aplicacao, validade, lote FROM aplicacao ORDER BY data_aplicacao DESC;");
-                dgvAgendamentos.DataSource = Banco.Consultar("SELECT id_agendamento, id_animal, data_inicio, data_fim, valor, status FROM agendamento ORDER BY id_agendamento DESC;");
-                dgvConsultas.DataSource = Banco.Consultar("SELECT id_consulta, id_agendamento, id_veterinario, sintomas, diagnostico FROM consulta ORDER BY id_consulta DESC;");
-                dgvServicos.DataSource = Banco.Consultar("SELECT id_servico, id_agendamento, id_tosador, tipo_servico, observacoes FROM servico_estetico ORDER BY id_servico DESC;");
-                dgvPrescricoes.DataSource = Banco.Consultar("SELECT id_prescricao, id_consulta, medicamentos, posologia FROM prescricao ORDER BY id_prescricao DESC;");
-                dgvProntuarios.DataSource = Banco.Consultar("SELECT id_prontuario, id_animal, id_agendamento, data_abertura, observacoes_gerais FROM prontuario ORDER BY id_prontuario DESC;");
+                dgvEspecies.DataSource = Banco.Consultar("SELECT idEspecie, nome_especie FROM Especie ORDER BY idEspecie DESC;");
+                dgvRacas.DataSource = Banco.Consultar("SELECT idRaca, nome_raca, Especie_idEspecie FROM Raca ORDER BY idRaca DESC;");
+                dgvVacinas.DataSource = Banco.Consultar("SELECT idvacina, nome_vacina, fabricante FROM Vacina ORDER BY idvacina DESC;");
+                dgvAplicacoes.DataSource = Banco.Consultar("SELECT idAplicacao, Animal_idAnimal, Vacina_idvacina, data_aplicacao, data_proximo_retorno, validade, lote FROM Aplicacao_vacina ORDER BY idAplicacao DESC;");
+                dgvAgendamentos.DataSource = Banco.Consultar("SELECT idAgendamento, Animal_idAnimal, data_inicio, data_fim, valor, status FROM Agendamento ORDER BY idAgendamento DESC;");
+                dgvConsultas.DataSource = Banco.Consultar("SELECT Agendamento_idAgendamento, Veterinario_Funcionario_idFuncionario, sintomas, diagnostico FROM Consulta ORDER BY Agendamento_idAgendamento DESC;");
+                dgvServicos.DataSource = Banco.Consultar("SELECT Agendamento_idAgendamento, Tosador_Funcionario_idFuncionario, tipo_servico, observacoes FROM Servico_estetico ORDER BY Agendamento_idAgendamento DESC;");
+                dgvPrescricoes.DataSource = Banco.Consultar("SELECT idPrescricao, id_Consulta_Agendamento, medicamentos, posologia FROM Prescricao ORDER BY idPrescricao DESC;");
+                dgvProntuarios.DataSource = Banco.Consultar("SELECT idProntuario, Animal_idAnimal, data_abertura, observacoes_gerais FROM Prontuario ORDER BY idProntuario DESC;");
             }
             catch (Exception ex)
             {
@@ -103,22 +124,23 @@ namespace ProjetoBancoDadosClinicaVet
 
         private void RegistrarEventos()
         {
+            // 1. ESPÉCIE
             btnEspSalvar.Click += (s, e) => ExecutarSeguro(() =>
             {
-                Banco.ExecutarComando("INSERT INTO especie (nome_especie) VALUES (@nome);",
+                Banco.ExecutarComando("INSERT INTO Especie (nome_especie) VALUES (@nome);",
                     new Dictionary<string, object> { { "@nome", txtEspNome.Text.Trim() } });
                 txtEspId.Clear(); txtEspNome.Clear();
             }, "Espécie cadastrada!");
 
             btnEspAtualizar.Click += (s, e) => ExecutarSeguro(() =>
             {
-                Banco.ExecutarComando("UPDATE especie SET nome_especie = @nome WHERE id_especie = @id;",
+                Banco.ExecutarComando("UPDATE Especie SET nome_especie = @nome WHERE idEspecie = @id;",
                     new Dictionary<string, object> { { "@nome", txtEspNome.Text.Trim() }, { "@id", int.Parse(txtEspId.Text) } });
             }, "Espécie atualizada!");
 
             btnEspExcluir.Click += (s, e) => ExecutarSeguro(() =>
             {
-                Banco.ExecutarComando("DELETE FROM especie WHERE id_especie = @id;",
+                Banco.ExecutarComando("DELETE FROM Especie WHERE idEspecie = @id;",
                     new Dictionary<string, object> { { "@id", int.Parse(txtEspId.Text) } });
                 txtEspId.Clear(); txtEspNome.Clear();
             }, "Espécie excluída!");
@@ -127,26 +149,27 @@ namespace ProjetoBancoDadosClinicaVet
             {
                 if (e.RowIndex < 0) return;
                 var r = dgvEspecies.Rows[e.RowIndex];
-                txtEspId.Text = r.Cells["id_especie"].Value?.ToString();
+                txtEspId.Text = r.Cells["idEspecie"].Value?.ToString();
                 txtEspNome.Text = r.Cells["nome_especie"].Value?.ToString();
             };
 
+            // 2. RAÇA
             btnRacaSalvar.Click += (s, e) => ExecutarSeguro(() =>
             {
-                Banco.ExecutarComando("INSERT INTO raca (nome_raca, id_especie) VALUES (@nome, @esp);",
+                Banco.ExecutarComando("INSERT INTO Raca (nome_raca, Especie_idEspecie) VALUES (@nome, @esp);",
                     new Dictionary<string, object> { { "@nome", txtRacaNome.Text.Trim() }, { "@esp", Convert.ToInt32(cmbRacaEspecie.SelectedValue) } });
                 txtRacaId.Clear(); txtRacaNome.Clear();
             }, "Raça cadastrada!");
 
             btnRacaAtualizar.Click += (s, e) => ExecutarSeguro(() =>
             {
-                Banco.ExecutarComando("UPDATE raca SET nome_raca = @nome, id_especie = @esp WHERE id_raca = @id;",
+                Banco.ExecutarComando("UPDATE Raca SET nome_raca = @nome, Especie_idEspecie = @esp WHERE idRaca = @id;",
                     new Dictionary<string, object> { { "@nome", txtRacaNome.Text.Trim() }, { "@esp", Convert.ToInt32(cmbRacaEspecie.SelectedValue) }, { "@id", int.Parse(txtRacaId.Text) } });
             }, "Raça atualizada!");
 
             btnRacaExcluir.Click += (s, e) => ExecutarSeguro(() =>
             {
-                Banco.ExecutarComando("DELETE FROM raca WHERE id_raca = @id;",
+                Banco.ExecutarComando("DELETE FROM Raca WHERE idRaca = @id;",
                     new Dictionary<string, object> { { "@id", int.Parse(txtRacaId.Text) } });
                 txtRacaId.Clear(); txtRacaNome.Clear();
             }, "Raça excluída!");
@@ -155,27 +178,28 @@ namespace ProjetoBancoDadosClinicaVet
             {
                 if (e.RowIndex < 0) return;
                 var r = dgvRacas.Rows[e.RowIndex];
-                txtRacaId.Text = r.Cells["id_raca"].Value?.ToString();
+                txtRacaId.Text = r.Cells["idRaca"].Value?.ToString();
                 txtRacaNome.Text = r.Cells["nome_raca"].Value?.ToString();
-                if (int.TryParse(r.Cells["id_especie"].Value?.ToString(), out int idEsp)) cmbRacaEspecie.SelectedValue = idEsp;
+                if (int.TryParse(r.Cells["Especie_idEspecie"].Value?.ToString(), out int idEsp)) cmbRacaEspecie.SelectedValue = idEsp;
             };
 
+            // 3. VACINA
             btnVacSalvar.Click += (s, e) => ExecutarSeguro(() =>
             {
-                Banco.ExecutarComando("INSERT INTO vacina (nome_vacina, fabricante) VALUES (@nome, @fab);",
+                Banco.ExecutarComando("INSERT INTO Vacina (nome_vacina, fabricante) VALUES (@nome, @fab);",
                     new Dictionary<string, object> { { "@nome", txtVacNome.Text.Trim() }, { "@fab", txtVacFabricante.Text.Trim() } });
                 txtVacId.Clear(); txtVacNome.Clear(); txtVacFabricante.Clear();
             }, "Vacina cadastrada!");
 
             btnVacAtualizar.Click += (s, e) => ExecutarSeguro(() =>
             {
-                Banco.ExecutarComando("UPDATE vacina SET nome_vacina = @nome, fabricante = @fab WHERE id_vacina = @id;",
+                Banco.ExecutarComando("UPDATE Vacina SET nome_vacina = @nome, fabricante = @fab WHERE idvacina = @id;",
                     new Dictionary<string, object> { { "@nome", txtVacNome.Text.Trim() }, { "@fab", txtVacFabricante.Text.Trim() }, { "@id", int.Parse(txtVacId.Text) } });
             }, "Vacina atualizada!");
 
             btnVacExcluir.Click += (s, e) => ExecutarSeguro(() =>
             {
-                Banco.ExecutarComando("DELETE FROM vacina WHERE id_vacina = @id;",
+                Banco.ExecutarComando("DELETE FROM Vacina WHERE idvacina = @id;",
                     new Dictionary<string, object> { { "@id", int.Parse(txtVacId.Text) } });
                 txtVacId.Clear(); txtVacNome.Clear(); txtVacFabricante.Clear();
             }, "Vacina excluída!");
@@ -184,89 +208,119 @@ namespace ProjetoBancoDadosClinicaVet
             {
                 if (e.RowIndex < 0) return;
                 var r = dgvVacinas.Rows[e.RowIndex];
-                txtVacId.Text = r.Cells["id_vacina"].Value?.ToString();
+                txtVacId.Text = r.Cells["idvacina"].Value?.ToString();
                 txtVacNome.Text = r.Cells["nome_vacina"].Value?.ToString();
                 txtVacFabricante.Text = r.Cells["fabricante"].Value?.ToString();
             };
 
+            // 4. APLICAÇÃO DE VACINA
             btnAplSalvar.Click += (s, e) => ExecutarSeguro(() =>
             {
-                Banco.ExecutarComando("INSERT INTO aplicacao (id_animal, id_vacina, data_aplicacao, validade, lote) VALUES (@ani, @vac, @dt, @val, @lote);",
+                DateTime dtApl = DateTime.Parse(txtAplData.Text, _cultura).Date;
+                DateTime dtRet = DateTime.TryParse(txtAplValidade.Text, _cultura, DateTimeStyles.None, out DateTime dVal)
+                    ? dVal.Date
+                    : dtApl.AddYears(1);
+
+                Banco.ExecutarComando(
+                    @"INSERT INTO Aplicacao_vacina
+                      (data_aplicacao, data_proximo_retorno, validade, lote, Animal_idAnimal, Vacina_idvacina)
+                      VALUES (@dt, @ret, @val, @lote, @ani, @vac);",
                     new Dictionary<string, object>
                     {
+                        { "@dt", dtApl },
+                        { "@ret", dtRet },
+                        { "@val", 12 },
+                        { "@lote", int.Parse(txtAplLote.Text.Trim()) },
                         { "@ani", Convert.ToInt32(cmbAplAnimal.SelectedValue) },
-                        { "@vac", Convert.ToInt32(cmbAplVacina.SelectedValue) },
-                        { "@dt", DateTime.Parse(txtAplData.Text, _cultura).Date },
-                        { "@val", DateTime.Parse(txtAplValidade.Text, _cultura).Date },
-                        { "@lote", txtAplLote.Text.Trim() }
+                        { "@vac", Convert.ToInt32(cmbAplVacina.SelectedValue) }
                     });
             }, "Aplicação registrada!");
 
             btnAplAtualizar.Click += (s, e) => ExecutarSeguro(() =>
             {
-                Banco.ExecutarComando("UPDATE aplicacao SET validade = @val, lote = @lote WHERE id_animal = @ani AND id_vacina = @vac AND data_aplicacao = @dt;",
+                int idApl = int.Parse(dgvAplicacoes.CurrentRow.Cells["idAplicacao"].Value.ToString());
+                DateTime dtApl = DateTime.Parse(txtAplData.Text, _cultura).Date;
+                DateTime dtRet = DateTime.TryParse(txtAplValidade.Text, _cultura, DateTimeStyles.None, out DateTime dVal)
+                    ? dVal.Date
+                    : dtApl.AddYears(1);
+
+                Banco.ExecutarComando(
+                    @"UPDATE Aplicacao_vacina SET
+                        data_aplicacao = @dt,
+                        data_proximo_retorno = @ret,
+                        lote = @lote,
+                        Animal_idAnimal = @ani,
+                        Vacina_idvacina = @vac
+                      WHERE idAplicacao = @id;",
                     new Dictionary<string, object>
                     {
+                        { "@dt", dtApl },
+                        { "@ret", dtRet },
+                        { "@lote", int.Parse(txtAplLote.Text.Trim()) },
                         { "@ani", Convert.ToInt32(cmbAplAnimal.SelectedValue) },
                         { "@vac", Convert.ToInt32(cmbAplVacina.SelectedValue) },
-                        { "@dt", DateTime.Parse(txtAplData.Text, _cultura).Date },
-                        { "@val", DateTime.Parse(txtAplValidade.Text, _cultura).Date },
-                        { "@lote", txtAplLote.Text.Trim() }
+                        { "@id", idApl }
                     });
             }, "Aplicação atualizada!");
 
             btnAplExcluir.Click += (s, e) => ExecutarSeguro(() =>
             {
-                Banco.ExecutarComando("DELETE FROM aplicacao WHERE id_animal = @ani AND id_vacina = @vac AND data_aplicacao = @dt;",
-                    new Dictionary<string, object>
-                    {
-                        { "@ani", Convert.ToInt32(cmbAplAnimal.SelectedValue) },
-                        { "@vac", Convert.ToInt32(cmbAplVacina.SelectedValue) },
-                        { "@dt", DateTime.Parse(txtAplData.Text, _cultura).Date }
-                    });
+                int idApl = int.Parse(dgvAplicacoes.CurrentRow.Cells["idAplicacao"].Value.ToString());
+                Banco.ExecutarComando("DELETE FROM Aplicacao_vacina WHERE idAplicacao = @id;",
+                    new Dictionary<string, object> { { "@id", idApl } });
             }, "Aplicação excluída!");
 
             dgvAplicacoes.CellClick += (s, e) =>
             {
                 if (e.RowIndex < 0) return;
                 var r = dgvAplicacoes.Rows[e.RowIndex];
-                if (int.TryParse(r.Cells["id_animal"].Value?.ToString(), out int idA)) cmbAplAnimal.SelectedValue = idA;
-                if (int.TryParse(r.Cells["id_vacina"].Value?.ToString(), out int idV)) cmbAplVacina.SelectedValue = idV;
+                if (int.TryParse(r.Cells["Animal_idAnimal"].Value?.ToString(), out int idA)) cmbAplAnimal.SelectedValue = idA;
+                if (int.TryParse(r.Cells["Vacina_idvacina"].Value?.ToString(), out int idV)) cmbAplVacina.SelectedValue = idV;
                 if (DateTime.TryParse(r.Cells["data_aplicacao"].Value?.ToString(), out DateTime dtA)) txtAplData.Text = dtA.ToString("dd/MM/yyyy", _cultura);
-                if (DateTime.TryParse(r.Cells["validade"].Value?.ToString(), out DateTime dtV)) txtAplValidade.Text = dtV.ToString("dd/MM/yyyy", _cultura);
+                if (DateTime.TryParse(r.Cells["data_proximo_retorno"].Value?.ToString(), out DateTime dtR)) txtAplValidade.Text = dtR.ToString("dd/MM/yyyy", _cultura);
                 txtAplLote.Text = r.Cells["lote"].Value?.ToString();
             };
 
+            // 5. AGENDAMENTO
             btnAgSalvar.Click += (s, e) => ExecutarSeguro(() =>
             {
-                Banco.ExecutarComando("INSERT INTO agendamento (id_animal, data_inicio, data_fim, valor, status) VALUES (@ani, @ini, @fim, @val, @st);",
+                Banco.ExecutarComando(
+                    @"INSERT INTO Agendamento (Animal_idAnimal, data_inicio, data_fim, valor, status)
+                      VALUES (@ani, @ini, @fim, @val, @st);",
                     new Dictionary<string, object>
                     {
                         { "@ani", Convert.ToInt32(cmbAgAnimal.SelectedValue) },
                         { "@ini", DateTime.Parse(txtAgInicio.Text, _cultura) },
                         { "@fim", DateTime.Parse(txtAgFim.Text, _cultura) },
                         { "@val", decimal.Parse(txtAgValor.Text.Replace(',', '.'), CultureInfo.InvariantCulture) },
-                        { "@st", cmbAgStatus.SelectedItem?.ToString() ?? "Agendado" }
+                        { "@st", (cmbAgStatus.SelectedItem?.ToString() ?? "agendado").ToLower() }
                     });
             }, "Agendamento cadastrado!");
 
             btnAgAtualizar.Click += (s, e) => ExecutarSeguro(() =>
             {
-                Banco.ExecutarComando("UPDATE agendamento SET id_animal = @ani, data_inicio = @ini, data_fim = @fim, valor = @val, status = @st WHERE id_agendamento = @id;",
+                Banco.ExecutarComando(
+                    @"UPDATE Agendamento SET
+                        Animal_idAnimal = @ani,
+                        data_inicio = @ini,
+                        data_fim = @fim,
+                        valor = @val,
+                        status = @st
+                      WHERE idAgendamento = @id;",
                     new Dictionary<string, object>
                     {
                         { "@ani", Convert.ToInt32(cmbAgAnimal.SelectedValue) },
                         { "@ini", DateTime.Parse(txtAgInicio.Text, _cultura) },
                         { "@fim", DateTime.Parse(txtAgFim.Text, _cultura) },
                         { "@val", decimal.Parse(txtAgValor.Text.Replace(',', '.'), CultureInfo.InvariantCulture) },
-                        { "@st", cmbAgStatus.SelectedItem?.ToString() ?? "Agendado" },
+                        { "@st", (cmbAgStatus.SelectedItem?.ToString() ?? "agendado").ToLower() },
                         { "@id", int.Parse(txtAgId.Text) }
                     });
             }, "Agendamento atualizado!");
 
             btnAgExcluir.Click += (s, e) => ExecutarSeguro(() =>
             {
-                Banco.ExecutarComando("DELETE FROM agendamento WHERE id_agendamento = @id;",
+                Banco.ExecutarComando("DELETE FROM Agendamento WHERE idAgendamento = @id;",
                     new Dictionary<string, object> { { "@id", int.Parse(txtAgId.Text) } });
                 txtAgId.Clear();
             }, "Agendamento excluído!");
@@ -275,17 +329,21 @@ namespace ProjetoBancoDadosClinicaVet
             {
                 if (e.RowIndex < 0) return;
                 var r = dgvAgendamentos.Rows[e.RowIndex];
-                txtAgId.Text = r.Cells["id_agendamento"].Value?.ToString();
-                if (int.TryParse(r.Cells["id_animal"].Value?.ToString(), out int idA)) cmbAgAnimal.SelectedValue = idA;
+                txtAgId.Text = r.Cells["idAgendamento"].Value?.ToString();
+                if (int.TryParse(r.Cells["Animal_idAnimal"].Value?.ToString(), out int idA)) cmbAgAnimal.SelectedValue = idA;
                 if (DateTime.TryParse(r.Cells["data_inicio"].Value?.ToString(), out DateTime d1)) txtAgInicio.Text = d1.ToString("dd/MM/yyyy HH:mm", _cultura);
                 if (DateTime.TryParse(r.Cells["data_fim"].Value?.ToString(), out DateTime d2)) txtAgFim.Text = d2.ToString("dd/MM/yyyy HH:mm", _cultura);
                 txtAgValor.Text = r.Cells["valor"].Value?.ToString();
-                cmbAgStatus.SelectedItem = r.Cells["status"].Value?.ToString();
+                string st = r.Cells["status"].Value?.ToString();
+                if (cmbAgStatus.Items.Contains(st)) cmbAgStatus.SelectedItem = st;
             };
 
+            // 6. CONSULTA
             btnConsSalvar.Click += (s, e) => ExecutarSeguro(() =>
             {
-                Banco.ExecutarComando("INSERT INTO consulta (id_agendamento, id_veterinario, sintomas, diagnostico) VALUES (@ag, @vet, @sint, @diag);",
+                Banco.ExecutarComando(
+                    @"INSERT INTO Consulta (Agendamento_idAgendamento, Veterinario_Funcionario_idFuncionario, sintomas, diagnostico)
+                      VALUES (@ag, @vet, @sint, @diag);",
                     new Dictionary<string, object>
                     {
                         { "@ag", Convert.ToInt32(cmbConsAgendamento.SelectedValue) },
@@ -297,21 +355,27 @@ namespace ProjetoBancoDadosClinicaVet
 
             btnConsAtualizar.Click += (s, e) => ExecutarSeguro(() =>
             {
-                Banco.ExecutarComando("UPDATE consulta SET id_agendamento = @ag, id_veterinario = @vet, sintomas = @sint, diagnostico = @diag WHERE id_consulta = @id;",
+                int idAg = int.TryParse(txtConsId.Text, out int parsed) ? parsed : Convert.ToInt32(cmbConsAgendamento.SelectedValue);
+                Banco.ExecutarComando(
+                    @"UPDATE Consulta SET
+                        Veterinario_Funcionario_idFuncionario = @vet,
+                        sintomas = @sint,
+                        diagnostico = @diag
+                      WHERE Agendamento_idAgendamento = @ag;",
                     new Dictionary<string, object>
                     {
-                        { "@ag", Convert.ToInt32(cmbConsAgendamento.SelectedValue) },
+                        { "@ag", idAg },
                         { "@vet", Convert.ToInt32(cmbConsVeterinario.SelectedValue) },
                         { "@sint", txtConsSintomas.Text.Trim() },
-                        { "@diag", txtConsDiagnostico.Text.Trim() },
-                        { "@id", int.Parse(txtConsId.Text) }
+                        { "@diag", txtConsDiagnostico.Text.Trim() }
                     });
             }, "Consulta atualizada!");
 
             btnConsExcluir.Click += (s, e) => ExecutarSeguro(() =>
             {
-                Banco.ExecutarComando("DELETE FROM consulta WHERE id_consulta = @id;",
-                    new Dictionary<string, object> { { "@id", int.Parse(txtConsId.Text) } });
+                int idAg = int.TryParse(txtConsId.Text, out int parsed) ? parsed : Convert.ToInt32(cmbConsAgendamento.SelectedValue);
+                Banco.ExecutarComando("DELETE FROM Consulta WHERE Agendamento_idAgendamento = @ag;",
+                    new Dictionary<string, object> { { "@ag", idAg } });
                 txtConsId.Clear();
             }, "Consulta excluída!");
 
@@ -319,16 +383,19 @@ namespace ProjetoBancoDadosClinicaVet
             {
                 if (e.RowIndex < 0) return;
                 var r = dgvConsultas.Rows[e.RowIndex];
-                txtConsId.Text = r.Cells["id_consulta"].Value?.ToString();
-                if (int.TryParse(r.Cells["id_agendamento"].Value?.ToString(), out int idAg)) cmbConsAgendamento.SelectedValue = idAg;
-                if (int.TryParse(r.Cells["id_veterinario"].Value?.ToString(), out int idVet)) cmbConsVeterinario.SelectedValue = idVet;
+                txtConsId.Text = r.Cells["Agendamento_idAgendamento"].Value?.ToString();
+                if (int.TryParse(r.Cells["Agendamento_idAgendamento"].Value?.ToString(), out int idAg)) cmbConsAgendamento.SelectedValue = idAg;
+                if (int.TryParse(r.Cells["Veterinario_Funcionario_idFuncionario"].Value?.ToString(), out int idVet)) cmbConsVeterinario.SelectedValue = idVet;
                 txtConsSintomas.Text = r.Cells["sintomas"].Value?.ToString();
                 txtConsDiagnostico.Text = r.Cells["diagnostico"].Value?.ToString();
             };
 
+            // 7. SERVIÇO ESTÉTICO
             btnServSalvar.Click += (s, e) => ExecutarSeguro(() =>
             {
-                Banco.ExecutarComando("INSERT INTO servico_estetico (id_agendamento, id_tosador, tipo_servico, observacoes) VALUES (@ag, @tos, @tipo, @obs);",
+                Banco.ExecutarComando(
+                    @"INSERT INTO Servico_estetico (Agendamento_idAgendamento, Tosador_Funcionario_idFuncionario, tipo_servico, observacoes)
+                      VALUES (@ag, @tos, @tipo, @obs);",
                     new Dictionary<string, object>
                     {
                         { "@ag", Convert.ToInt32(cmbServAgendamento.SelectedValue) },
@@ -340,21 +407,27 @@ namespace ProjetoBancoDadosClinicaVet
 
             btnServAtualizar.Click += (s, e) => ExecutarSeguro(() =>
             {
-                Banco.ExecutarComando("UPDATE servico_estetico SET id_agendamento = @ag, id_tosador = @tos, tipo_servico = @tipo, observacoes = @obs WHERE id_servico = @id;",
+                int idAg = int.TryParse(txtServId.Text, out int parsed) ? parsed : Convert.ToInt32(cmbServAgendamento.SelectedValue);
+                Banco.ExecutarComando(
+                    @"UPDATE Servico_estetico SET
+                        Tosador_Funcionario_idFuncionario = @tos,
+                        tipo_servico = @tipo,
+                        observacoes = @obs
+                      WHERE Agendamento_idAgendamento = @ag;",
                     new Dictionary<string, object>
                     {
-                        { "@ag", Convert.ToInt32(cmbServAgendamento.SelectedValue) },
+                        { "@ag", idAg },
                         { "@tos", Convert.ToInt32(cmbServTosador.SelectedValue) },
                         { "@tipo", txtServTipo.Text.Trim() },
-                        { "@obs", txtServObs.Text.Trim() },
-                        { "@id", int.Parse(txtServId.Text) }
+                        { "@obs", txtServObs.Text.Trim() }
                     });
             }, "Serviço estético atualizado!");
 
             btnServExcluir.Click += (s, e) => ExecutarSeguro(() =>
             {
-                Banco.ExecutarComando("DELETE FROM servico_estetico WHERE id_servico = @id;",
-                    new Dictionary<string, object> { { "@id", int.Parse(txtServId.Text) } });
+                int idAg = int.TryParse(txtServId.Text, out int parsed) ? parsed : Convert.ToInt32(cmbServAgendamento.SelectedValue);
+                Banco.ExecutarComando("DELETE FROM Servico_estetico WHERE Agendamento_idAgendamento = @ag;",
+                    new Dictionary<string, object> { { "@ag", idAg } });
                 txtServId.Clear();
             }, "Serviço estético excluído!");
 
@@ -362,16 +435,19 @@ namespace ProjetoBancoDadosClinicaVet
             {
                 if (e.RowIndex < 0) return;
                 var r = dgvServicos.Rows[e.RowIndex];
-                txtServId.Text = r.Cells["id_servico"].Value?.ToString();
-                if (int.TryParse(r.Cells["id_agendamento"].Value?.ToString(), out int idAg)) cmbServAgendamento.SelectedValue = idAg;
-                if (int.TryParse(r.Cells["id_tosador"].Value?.ToString(), out int idTos)) cmbServTosador.SelectedValue = idTos;
+                txtServId.Text = r.Cells["Agendamento_idAgendamento"].Value?.ToString();
+                if (int.TryParse(r.Cells["Agendamento_idAgendamento"].Value?.ToString(), out int idAg)) cmbServAgendamento.SelectedValue = idAg;
+                if (int.TryParse(r.Cells["Tosador_Funcionario_idFuncionario"].Value?.ToString(), out int idTos)) cmbServTosador.SelectedValue = idTos;
                 txtServTipo.Text = r.Cells["tipo_servico"].Value?.ToString();
                 txtServObs.Text = r.Cells["observacoes"].Value?.ToString();
             };
 
+            // 8. PRESCRIÇÃO
             btnPrescSalvar.Click += (s, e) => ExecutarSeguro(() =>
             {
-                Banco.ExecutarComando("INSERT INTO prescricao (id_consulta, medicamentos, posologia) VALUES (@cons, @med, @pos);",
+                Banco.ExecutarComando(
+                    @"INSERT INTO Prescricao (id_Consulta_Agendamento, medicamentos, posologia)
+                      VALUES (@cons, @med, @pos);",
                     new Dictionary<string, object>
                     {
                         { "@cons", Convert.ToInt32(cmbPrescConsulta.SelectedValue) },
@@ -382,7 +458,12 @@ namespace ProjetoBancoDadosClinicaVet
 
             btnPrescAtualizar.Click += (s, e) => ExecutarSeguro(() =>
             {
-                Banco.ExecutarComando("UPDATE prescricao SET id_consulta = @cons, medicamentos = @med, posologia = @pos WHERE id_prescricao = @id;",
+                Banco.ExecutarComando(
+                    @"UPDATE Prescricao SET
+                        id_Consulta_Agendamento = @cons,
+                        medicamentos = @med,
+                        posologia = @pos
+                      WHERE idPrescricao = @id;",
                     new Dictionary<string, object>
                     {
                         { "@cons", Convert.ToInt32(cmbPrescConsulta.SelectedValue) },
@@ -394,7 +475,7 @@ namespace ProjetoBancoDadosClinicaVet
 
             btnPrescExcluir.Click += (s, e) => ExecutarSeguro(() =>
             {
-                Banco.ExecutarComando("DELETE FROM prescricao WHERE id_prescricao = @id;",
+                Banco.ExecutarComando("DELETE FROM Prescricao WHERE idPrescricao = @id;",
                     new Dictionary<string, object> { { "@id", int.Parse(txtPrescId.Text) } });
                 txtPrescId.Clear();
             }, "Prescrição excluída!");
@@ -403,19 +484,21 @@ namespace ProjetoBancoDadosClinicaVet
             {
                 if (e.RowIndex < 0) return;
                 var r = dgvPrescricoes.Rows[e.RowIndex];
-                txtPrescId.Text = r.Cells["id_prescricao"].Value?.ToString();
-                if (int.TryParse(r.Cells["id_consulta"].Value?.ToString(), out int idC)) cmbPrescConsulta.SelectedValue = idC;
+                txtPrescId.Text = r.Cells["idPrescricao"].Value?.ToString();
+                if (int.TryParse(r.Cells["id_Consulta_Agendamento"].Value?.ToString(), out int idC)) cmbPrescConsulta.SelectedValue = idC;
                 txtPrescMedicamentos.Text = r.Cells["medicamentos"].Value?.ToString();
                 txtPrescPosologia.Text = r.Cells["posologia"].Value?.ToString();
             };
 
+            // 9. PRONTUÁRIO
             btnProntSalvar.Click += (s, e) => ExecutarSeguro(() =>
             {
-                Banco.ExecutarComando("INSERT INTO prontuario (id_animal, id_agendamento, data_abertura, observacoes_gerais) VALUES (@ani, @ag, @dt, @obs);",
+                Banco.ExecutarComando(
+                    @"INSERT INTO Prontuario (Animal_idAnimal, data_abertura, observacoes_gerais)
+                      VALUES (@ani, @dt, @obs);",
                     new Dictionary<string, object>
                     {
                         { "@ani", Convert.ToInt32(cmbProntAnimal.SelectedValue) },
-                        { "@ag", Convert.ToInt32(cmbProntAgendamento.SelectedValue) },
                         { "@dt", DateTime.Parse(txtProntAbertura.Text, _cultura).Date },
                         { "@obs", txtProntObs.Text.Trim() }
                     });
@@ -423,11 +506,15 @@ namespace ProjetoBancoDadosClinicaVet
 
             btnProntAtualizar.Click += (s, e) => ExecutarSeguro(() =>
             {
-                Banco.ExecutarComando("UPDATE prontuario SET id_animal = @ani, id_agendamento = @ag, data_abertura = @dt, observacoes_gerais = @obs WHERE id_prontuario = @id;",
+                Banco.ExecutarComando(
+                    @"UPDATE Prontuario SET
+                        Animal_idAnimal = @ani,
+                        data_abertura = @dt,
+                        observacoes_gerais = @obs
+                      WHERE idProntuario = @id;",
                     new Dictionary<string, object>
                     {
                         { "@ani", Convert.ToInt32(cmbProntAnimal.SelectedValue) },
-                        { "@ag", Convert.ToInt32(cmbProntAgendamento.SelectedValue) },
                         { "@dt", DateTime.Parse(txtProntAbertura.Text, _cultura).Date },
                         { "@obs", txtProntObs.Text.Trim() },
                         { "@id", int.Parse(txtProntId.Text) }
@@ -436,7 +523,7 @@ namespace ProjetoBancoDadosClinicaVet
 
             btnProntExcluir.Click += (s, e) => ExecutarSeguro(() =>
             {
-                Banco.ExecutarComando("DELETE FROM prontuario WHERE id_prontuario = @id;",
+                Banco.ExecutarComando("DELETE FROM Prontuario WHERE idProntuario = @id;",
                     new Dictionary<string, object> { { "@id", int.Parse(txtProntId.Text) } });
                 txtProntId.Clear();
             }, "Prontuário excluído!");
@@ -445,9 +532,8 @@ namespace ProjetoBancoDadosClinicaVet
             {
                 if (e.RowIndex < 0) return;
                 var r = dgvProntuarios.Rows[e.RowIndex];
-                txtProntId.Text = r.Cells["id_prontuario"].Value?.ToString();
-                if (int.TryParse(r.Cells["id_animal"].Value?.ToString(), out int idA)) cmbProntAnimal.SelectedValue = idA;
-                if (int.TryParse(r.Cells["id_agendamento"].Value?.ToString(), out int idAg)) cmbProntAgendamento.SelectedValue = idAg;
+                txtProntId.Text = r.Cells["idProntuario"].Value?.ToString();
+                if (int.TryParse(r.Cells["Animal_idAnimal"].Value?.ToString(), out int idA)) cmbProntAnimal.SelectedValue = idA;
                 if (DateTime.TryParse(r.Cells["data_abertura"].Value?.ToString(), out DateTime dt)) txtProntAbertura.Text = dt.ToString("dd/MM/yyyy", _cultura);
                 txtProntObs.Text = r.Cells["observacoes_gerais"].Value?.ToString();
             };

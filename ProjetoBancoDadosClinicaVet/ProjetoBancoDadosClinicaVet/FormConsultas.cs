@@ -40,13 +40,13 @@ namespace ProjetoBancoDadosClinicaVet
             {
                 Titulo = "01. Animais cadastrados com seus tutores, espécies e raças",
                 Sql = @"-- Pergunta 1: Quais animais estão cadastrados e quem são seus respectivos tutores, espécies e raças?
-SELECT a.id_animal, a.nome AS animal, a.sexo, a.peso,
+SELECT a.idAnimal, a.nome AS animal, a.sexo, a.peso,
        e.nome_especie AS especie, r.nome_raca AS raca,
-       t.nome AS tutor, t.tel_celular
-FROM animal a
-INNER JOIN tutor t ON a.id_tutor = t.id_tutor
-INNER JOIN raca r ON a.id_raca = r.id_raca
-INNER JOIN especie e ON r.id_especie = e.id_especie
+       t.nome AS tutor, t.telefone
+FROM Animal a
+LEFT JOIN Tutor t ON a.Tutor_idtutor = t.idtutor
+INNER JOIN Raca r ON a.Raca_idRaca = r.idRaca
+INNER JOIN Especie e ON r.Especie_idEspecie = e.idEspecie
 ORDER BY t.nome, a.nome;"
             });
 
@@ -55,7 +55,7 @@ ORDER BY t.nome, a.nome;"
                 Titulo = "02. Histórico de agendamentos e faturamento por status",
                 Sql = @"-- Pergunta 2: Qual o total de agendamentos e o valor acumulado por status de atendimento?
 SELECT status, COUNT(*) AS qtd_agendamentos, SUM(valor) AS faturamento_total, AVG(valor) AS ticket_medio
-FROM agendamento
+FROM Agendamento
 GROUP BY status
 ORDER BY faturamento_total DESC;"
             });
@@ -64,12 +64,12 @@ ORDER BY faturamento_total DESC;"
             {
                 Titulo = "03. Consultas veterinárias realizadas com diagnóstico e profissional",
                 Sql = @"-- Pergunta 3: Quais consultas foram realizadas, qual o diagnóstico e qual veterinário atendeu?
-SELECT c.id_consulta, ag.data_inicio, a.nome AS animal, f.nome AS veterinario,
+SELECT c.Agendamento_idAgendamento, ag.data_inicio, a.nome AS animal, f.nome AS veterinario,
        c.sintomas, c.diagnostico
-FROM consulta c
-INNER JOIN agendamento ag ON c.id_agendamento = ag.id_agendamento
-INNER JOIN animal a ON ag.id_animal = a.id_animal
-INNER JOIN funcionario f ON c.id_veterinario = f.id_funcionario
+FROM Consulta c
+INNER JOIN Agendamento ag ON c.Agendamento_idAgendamento = ag.idAgendamento
+INNER JOIN Animal a ON ag.Animal_idAnimal = a.idAnimal
+INNER JOIN Funcionario f ON c.Veterinario_Funcionario_idFuncionario = f.idFuncionario
 ORDER BY ag.data_inicio DESC;"
             });
 
@@ -78,9 +78,9 @@ ORDER BY ag.data_inicio DESC;"
                 Titulo = "04. Serviços estéticos realizados por tosador",
                 Sql = @"-- Pergunta 4: Quantos e quais serviços estéticos cada tosador realizou?
 SELECT f.nome AS tosador, s.tipo_servico, COUNT(*) AS total_servicos, SUM(ag.valor) AS receita_gerada
-FROM servico_estetico s
-INNER JOIN funcionario f ON s.id_tosador = f.id_funcionario
-INNER JOIN agendamento ag ON s.id_agendamento = ag.id_agendamento
+FROM Servico_estetico s
+INNER JOIN Funcionario f ON s.Tosador_Funcionario_idFuncionario = f.idFuncionario
+INNER JOIN Agendamento ag ON s.Agendamento_idAgendamento = ag.idAgendamento
 GROUP BY f.nome, s.tipo_servico
 ORDER BY total_servicos DESC;"
             });
@@ -88,13 +88,13 @@ ORDER BY total_servicos DESC;"
             _consultas.Add(new ItemConsulta
             {
                 Titulo = "05. Histórico de vacinação dos animais e lotes aplicados",
-                Sql = @"-- Pergunta 5: Quais vacinas cada animal recebeu, em qual data, lote e validade?
+                Sql = @"-- Pergunta 5: Quais vacinas cada animal recebeu, em qual data, próximo retorno e lote?
 SELECT a.nome AS animal, t.nome AS tutor, v.nome_vacina, v.fabricante,
-       ap.data_aplicacao, ap.validade, ap.lote
-FROM aplicacao ap
-INNER JOIN animal a ON ap.id_animal = a.id_animal
-INNER JOIN tutor t ON a.id_tutor = t.id_tutor
-INNER JOIN vacina v ON ap.id_vacina = v.id_vacina
+       ap.data_aplicacao, ap.data_proximo_retorno, ap.lote
+FROM Aplicacao_vacina ap
+INNER JOIN Animal a ON ap.Animal_idAnimal = a.idAnimal
+LEFT JOIN Tutor t ON a.Tutor_idtutor = t.idtutor
+INNER JOIN Vacina v ON ap.Vacina_idvacina = v.idvacina
 ORDER BY ap.data_aplicacao DESC;"
             });
 
@@ -102,46 +102,45 @@ ORDER BY ap.data_aplicacao DESC;"
             {
                 Titulo = "06. Tutores sem nenhum agendamento registrado (caso de borda)",
                 Sql = @"-- Pergunta 6: Quais tutores cadastrados ainda não possuem agendamentos para seus animais?
-SELECT t.id_tutor, t.nome AS tutor, t.email, t.tel_celular
-FROM tutor t
-LEFT JOIN animal a ON a.id_tutor = t.id_tutor
-LEFT JOIN agendamento ag ON ag.id_animal = a.id_animal
-WHERE ag.id_agendamento IS NULL;"
+SELECT t.idtutor, t.nome AS tutor, t.email, t.telefone
+FROM Tutor t
+LEFT JOIN Animal a ON a.Tutor_idtutor = t.idtutor
+LEFT JOIN Agendamento ag ON ag.Animal_idAnimal = a.idAnimal
+WHERE ag.idAgendamento IS NULL;"
             });
 
             _consultas.Add(new ItemConsulta
             {
                 Titulo = "07. Vacinas cadastradas que nunca foram aplicadas",
-                Sql = @"-- Pergunta 7: Existem vacinas em estoque/cadastro que ainda não tiveram nenhuma aplicação?
-SELECT v.id_vacina, v.nome_vacina, v.fabricante
-FROM vacina v
-LEFT JOIN aplicacao ap ON v.id_vacina = ap.id_vacina
-WHERE ap.id_vacina IS NULL;"
+                Sql = @"-- Pergunta 7: Existem vacinas cadastradas que ainda não tiveram nenhuma aplicação?
+SELECT v.idvacina, v.nome_vacina, v.fabricante
+FROM Vacina v
+LEFT JOIN Aplicacao_vacina ap ON v.idvacina = ap.Vacina_idvacina
+WHERE ap.idAplicacao IS NULL;"
             });
 
             _consultas.Add(new ItemConsulta
             {
                 Titulo = "08. Prescrições médicas emitidas por consulta",
                 Sql = @"-- Pergunta 8: Quais medicamentos e posologias foram prescritos em cada consulta?
-SELECT p.id_prescricao, a.nome AS animal, f.nome AS veterinario,
+SELECT p.idPrescricao, a.nome AS animal, f.nome AS veterinario,
        c.diagnostico, p.medicamentos, p.posologia
-FROM prescricao p
-INNER JOIN consulta c ON p.id_consulta = c.id_consulta
-INNER JOIN agendamento ag ON c.id_agendamento = ag.id_agendamento
-INNER JOIN animal a ON ag.id_animal = a.id_animal
-INNER JOIN funcionario f ON c.id_veterinario = f.id_funcionario;"
+FROM Prescricao p
+INNER JOIN Consulta c ON p.id_Consulta_Agendamento = c.Agendamento_idAgendamento
+INNER JOIN Agendamento ag ON c.Agendamento_idAgendamento = ag.idAgendamento
+INNER JOIN Animal a ON ag.Animal_idAnimal = a.idAnimal
+INNER JOIN Funcionario f ON c.Veterinario_Funcionario_idFuncionario = f.idFuncionario;"
             });
 
             _consultas.Add(new ItemConsulta
             {
                 Titulo = "09. Prontuários abertos com observações gerais",
-                Sql = @"-- Pergunta 9: Qual o histórico de prontuários abertos por animal e agendamento?
-SELECT pr.id_prontuario, pr.data_abertura, a.nome AS animal, t.nome AS tutor,
-       ag.status AS status_agendamento, pr.observacoes_gerais
-FROM prontuario pr
-INNER JOIN animal a ON pr.id_animal = a.id_animal
-INNER JOIN tutor t ON a.id_tutor = t.id_tutor
-INNER JOIN agendamento ag ON pr.id_agendamento = ag.id_agendamento
+                Sql = @"-- Pergunta 9: Qual o histórico de prontuários abertos por animal?
+SELECT pr.idProntuario, pr.data_abertura, a.nome AS animal, t.nome AS tutor,
+       pr.observacoes_gerais
+FROM Prontuario pr
+INNER JOIN Animal a ON pr.Animal_idAnimal = a.idAnimal
+LEFT JOIN Tutor t ON a.Tutor_idtutor = t.idtutor
 ORDER BY pr.data_abertura DESC;"
             });
 
@@ -149,12 +148,12 @@ ORDER BY pr.data_abertura DESC;"
             {
                 Titulo = "10. Ranking de tutores que mais gastaram na clínica",
                 Sql = @"-- Pergunta 10: Quais tutores geraram maior receita total em agendamentos concluídos?
-SELECT t.id_tutor, t.nome AS tutor, COUNT(ag.id_agendamento) AS atendimentos, SUM(ag.valor) AS total_gasto
-FROM tutor t
-INNER JOIN animal a ON a.id_tutor = t.id_tutor
-INNER JOIN agendamento ag ON ag.id_animal = a.id_animal
-WHERE ag.status = 'Concluído'
-GROUP BY t.id_tutor, t.nome
+SELECT t.idtutor, t.nome AS tutor, COUNT(ag.idAgendamento) AS atendimentos, SUM(ag.valor) AS total_gasto
+FROM Tutor t
+INNER JOIN Animal a ON a.Tutor_idtutor = t.idtutor
+INNER JOIN Agendamento ag ON ag.Animal_idAnimal = a.idAnimal
+WHERE ag.status = 'concluído'
+GROUP BY t.idtutor, t.nome
 ORDER BY total_gasto DESC;"
             });
         }
@@ -203,7 +202,6 @@ ORDER BY total_gasto DESC;"
                 {
                     var sb = new StringBuilder();
 
-                    // Cabeçalhos
                     for (int i = 0; i < dt.Columns.Count; i++)
                     {
                         sb.Append(EscaparCsv(dt.Columns[i].ColumnName));
@@ -211,7 +209,6 @@ ORDER BY total_gasto DESC;"
                     }
                     sb.AppendLine();
 
-                    // Linhas
                     foreach (DataRow row in dt.Rows)
                     {
                         for (int i = 0; i < dt.Columns.Count; i++)
